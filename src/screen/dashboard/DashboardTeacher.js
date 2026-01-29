@@ -13,6 +13,7 @@ import {
   getItemsArray,
   getPercentage,
 } from "../../utilities/functions/databaseSetup";
+import { setCurrentRoute } from "../../utilities/redux/slice/setupSlice";
 
 const DashboardTeacher = () => {
   const openModal = useSelector((state) => state.modal.openModal);
@@ -42,6 +43,7 @@ const DashboardTeacher = () => {
       flex: 1,
       padding: 10,
       alignItems: "center",
+      maxWidth: "10px",
     },
     button: {
       borderWidth: 1,

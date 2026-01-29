@@ -11,23 +11,7 @@
       "image": "./assets/icon.png",
       "resizeMode": "contain"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
-    "fonts": [
-      {
-        "asset": "assets/fonts/Roboto-Black.ttf"
-      },
-      {
-        "asset": "assets/fonts/Roboto-Bold.ttf"
-      },
-      {
-        "asset": "assets/fonts/Roboto-Light.ttf"
-      },
-      {
-        "asset": "assets/fonts/Roboto-Medium.ttf"
-      }
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true
     },
@@ -41,13 +25,8 @@
     "web": {
       "favicon": "./assets/icon.png"
     },
-    "scheme": [
-      "facebooklogin",
-      "fb1368966653781142"
-    ],
-    "plugins": [
-      "expo-router"
-    ],
+    "scheme": ["facebooklogin", "fb1368966653781142"],
+    "plugins": ["expo-router"],
     "extra": {
       "router": {
         "origin": false

@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+android/
+ios/
+assets/raw/
+assets/tests/
+web-build/
+dist/
+build/
+.git/
+.gitignore
+README.md
+*.map
+*.log

@@ -17,6 +17,7 @@ import {
 const Content = () => {
   const dispatch = useDispatch();
   const contentData = useSelector((state) => state.data.contentData);
+  const lessonData = useSelector((state) => state.data.lessonData);
   const contentCompletion = useSelector(
     (state) => state.data.contentCompletion
   );
@@ -63,7 +64,7 @@ const Content = () => {
         }
       );
       const updatedLesson = await getItemsArray("Lesson", {
-        objectID: contentData[0]?.lesson_object_id,
+        module_object_id: lessonData[0]?.module_object_id,
       });
 
       dispatch(setLesson(updatedLesson));

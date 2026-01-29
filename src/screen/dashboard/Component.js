@@ -93,6 +93,7 @@ const Component = () => {
         });
 
         dispatch(setContent(updatedContent));
+
         await updateMobile(data);
         navigation.navigate("Content");
       }

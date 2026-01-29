@@ -6,13 +6,18 @@ import { StyleSheet, Text, TouchableWithoutFeedback, View } from "react-native";
 import CustomDrawerButton from "../../components/customs/CustomDrawerButton";
 import CustomDrawerContent from "../../components/customs/CustomDrawerContent";
 import AccountSettings from "../../screen/teacher/account/AccountSettings";
-import { useNavigation } from "@react-navigation/native";
+import {
+  useNavigation,
+  useNavigationState,
+  useRoute,
+} from "@react-navigation/native";
 import VerifyAccount from "../../screen/teacher/account/VerifyAccount";
 import Lesson from "../../screen/dashboard/Lesson";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { setContent, setLesson, setModule } from "../redux/slice/dataSlice";
 import DashboardTeacher from "../../screen/dashboard/DashboardTeacher";
 import Content from "../../screen/dashboard/Content";
+import { setCurrentRoute } from "../redux/slice/setupSlice";
 
 const DrawerRoutes = () => {
   const dispatch = useDispatch();
@@ -27,9 +32,11 @@ const DrawerRoutes = () => {
   const routeTo = () => {
     if (contentData !== null) {
       dispatch(setContent(null));
+      dispatch(setCurrentRoute("Lesson"));
       navigation.navigate("Lesson");
     } else {
       dispatch(setLesson(null));
+      dispatch(setCurrentRoute("Module"));
       navigation.navigate("Dashboard");
     }
   };
@@ -46,7 +53,9 @@ const DrawerRoutes = () => {
                 routeTo();
               }}
             >
-              <Ionicons name="arrow-back" size={24} color="black" />
+              <View style={styles.headers}>
+                <Ionicons name="arrow-back" size={24} color="black" />
+              </View>
             </TouchableWithoutFeedback>
           ) : (
             <TouchableWithoutFeedback
@@ -68,7 +77,9 @@ const DrawerRoutes = () => {
           ),
         headerRight: () => !userData?.account && <CustomDrawerButton />,
       }}
-      drawerContent={(props) => <CustomDrawerContent {...props} />}
+      drawerContent={(props) => {
+        return <CustomDrawerContent {...props} />;
+      }}
     >
       <Drawer.Screen name="Dashboard" component={Dashboard} />
       <Drawer.Screen name="DashTeacher" component={DashboardTeacher} />
@@ -89,5 +100,16 @@ const styles = StyleSheet.create({
 
   mtf: {
     flexDirection: "row",
+  },
+  title: {
+    marginLeft: 10,
+    fontSize: 20,
+    fontFamily: "Roboto-Black",
+    color: "#B6622d",
+  },
+  headers: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

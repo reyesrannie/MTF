@@ -14,6 +14,7 @@ const initialState = {
   matchPIN: undefined,
   errorPIN: "",
   completedSetup: false,
+  currentRoute: "",
 };
 
 const setupSlice = createSlice({
@@ -59,6 +60,9 @@ const setupSlice = createSlice({
     setCompletedSetup: (state, action) => {
       state.completedSetup = action.payload;
     },
+    setCurrentRoute: (state, action) => {
+      state.currentRoute = action.payload;
+    },
     resetSetup: () => {
       return initialState;
     },
@@ -79,6 +83,7 @@ export const {
   setMatchPin,
   setErrorPIN,
   setCompletedSetup,
+  setCurrentRoute,
   resetSetup,
 } = setupSlice.actions;
 

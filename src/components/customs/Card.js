@@ -32,12 +32,13 @@ const Card = ({
       overflow: "hidden",
       backgroundColor: "rgba(0, 0, 0, 0.45)",
       elevation: 4,
-      minWidth: "95%",
+      minWidth: "94%",
     },
     module: {
       color: "#f4ce92",
       fontFamily: "Roboto-Medium",
-      fontSize: 18,
+      fontSize: 16,
+      maxWidth: "99%",
     },
     title: {
       color: "#FFFFFF",
@@ -47,7 +48,6 @@ const Card = ({
     background: {
       borderRadius: 10,
       padding: 10,
-      minWidth: 350,
       minHeight: 120,
       maxHeight: 120,
     },
@@ -74,7 +74,7 @@ const Card = ({
     },
     percentageText: {
       color: "white",
-      fontSize: 14,
+      fontSize: 12,
       fontWeight: "bold",
     },
     disabledContainer: {
@@ -105,21 +105,21 @@ const Card = ({
               {!disabled && (
                 <View style={styles.progressContainer}>
                   <Svg
-                    width={60}
-                    height={60}
+                    width={50}
+                    height={50}
                     style={{ transform: [{ rotate: "-90deg" }] }}
                   >
                     <Circle
-                      cx="30"
-                      cy="30"
+                      cx="25"
+                      cy="25"
                       r={radius}
                       stroke="#3d5875"
                       strokeWidth={strokeWidth}
                       fill="transparent"
                     />
                     <Circle
-                      cx="30"
-                      cy="30"
+                      cx="25"
+                      cy="25"
                       r={radius}
                       stroke="#00bcd4"
                       strokeWidth={strokeWidth}

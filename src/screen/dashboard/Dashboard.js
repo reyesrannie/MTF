@@ -13,6 +13,7 @@ import {
   getPercentage,
   updateItem,
 } from "../../utilities/functions/databaseSetup";
+import { setCurrentRoute } from "../../utilities/redux/slice/setupSlice";
 
 const Dashboard = () => {
   const navigation = useNavigation();
@@ -28,7 +29,7 @@ const Dashboard = () => {
 
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
-      backAction
+      backAction,
     );
 
     return () => backHandler.remove();
@@ -69,7 +70,7 @@ const Dashboard = () => {
         { objectID: module[0]?.subject_object_id },
         {
           isDone: 1,
-        }
+        },
       );
       const updatedSubject = await getItemsArray("Subject");
 
@@ -84,11 +85,16 @@ const Dashboard = () => {
       <ScrollView>
         {module?.map((list, index) => {
           const percent = moduleCompletion?.find(
-            (mod) => mod?.objectID === list?.objectID
+            (mod) => mod?.objectID === list?.objectID,
           )?.completion_percentage;
+
+          const prevItem = module[index - 1];
+          const isPrevDone = !prevItem || prevItem.isDone === 1;
+          const isDisabled = !isPrevDone;
 
           return (
             <Card
+              disabled={isDisabled}
               key={index}
               module={list.name}
               title={list.title}

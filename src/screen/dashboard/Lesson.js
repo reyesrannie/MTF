@@ -17,6 +17,8 @@ import {
 const Lesson = () => {
   const dispatch = useDispatch();
   const lessonData = useSelector((state) => state.data.lessonData);
+  const module = useSelector((state) => state.data.module);
+
   const lessonCompletion = useSelector((state) => state.data.lessonCompletion);
 
   const navigation = useNavigation();
@@ -60,7 +62,7 @@ const Lesson = () => {
         }
       );
       const updatedModule = await getItemsArray("Module", {
-        objectID: lessonData[0]?.module_object_id,
+        subject_object_id: module[0]?.subject_object_id,
       });
 
       dispatch(setModule(updatedModule));
