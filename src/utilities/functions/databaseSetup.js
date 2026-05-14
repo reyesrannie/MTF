@@ -8,11 +8,18 @@ export const initDB = async () => {
       PRAGMA journal_mode = WAL;
       PRAGMA foreign_keys = ON;
 
+      CREATE TABLE IF NOT EXISTS SyncMetadata (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      last_sync_time TEXT DEFAULT '1970-01-01T00:00:00.000Z'
+      );
+
       CREATE TABLE IF NOT EXISTS Subject (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         objectID TEXT UNIQUE,
         name TEXT NOT NULL,
-        isDone INTEGER DEFAULT 0
+        accessCode TEXT NOT NULL,
+        isDone INTEGER DEFAULT 0,
+        updated_at TEXT
       );
 
       CREATE TABLE IF NOT EXISTS Module (
@@ -23,6 +30,7 @@ export const initDB = async () => {
         title TEXT NOT NULL,
         name TEXT NOT NULL,
         isDone INTEGER DEFAULT 0,
+        updated_at TEXT,
         FOREIGN KEY(subject_id) REFERENCES Subject(id) ON DELETE CASCADE
       );
 
@@ -34,6 +42,7 @@ export const initDB = async () => {
         title TEXT NOT NULL,
         description TEXT,
         isDone INTEGER DEFAULT 0,
+        updated_at TEXT,
         FOREIGN KEY(module_id) REFERENCES Module(id) ON DELETE CASCADE
       );
 
@@ -44,6 +53,7 @@ export const initDB = async () => {
         lesson_id INTEGER NOT NULL,
         topic TEXT NOT NULL,
         isDone INTEGER DEFAULT 0,
+        updated_at TEXT,
         FOREIGN KEY(lesson_id) REFERENCES Lesson(id) ON DELETE CASCADE
       );
 
@@ -57,6 +67,7 @@ export const initDB = async () => {
         image TEXT NOT NULL,
         video TEXT NOT NULL,
         isDone INTEGER DEFAULT 0,
+        updated_at TEXT,
         FOREIGN KEY(content_id) REFERENCES Content(id) ON DELETE CASCADE
       );
 
@@ -65,7 +76,8 @@ export const initDB = async () => {
         objectID TEXT NOT NULL,
         type TEXT NOT NULL,
         file TEXT NOT NULL,
-        downloaded INTEGER DEFAULT 0
+        downloaded INTEGER DEFAULT 0,
+        updated_at TEXT
       );
     `);
 
@@ -85,7 +97,7 @@ export const insertOrIgnore = async (tableName, data) => {
   const values = Object.values(data);
 
   const sql = `INSERT OR IGNORE INTO ${tableName} (${keys.join(
-    ", "
+    ", ",
   )}) VALUES (${placeholders})`;
 
   try {
@@ -106,13 +118,18 @@ export const updateItem = async (tableName, where, data) => {
     !Object.keys(where).length
   ) {
     throw new Error(
-      "Invalid table name, empty data object, or missing WHERE clause"
+      "Invalid table name, empty data object, or missing WHERE clause",
     );
   }
 
-  const setKeys = Object.keys(data);
+  const updateData = {
+    ...data,
+    updated_at: new Date().toISOString(),
+  };
+
+  const setKeys = Object.keys(updateData);
   const setPlaceholders = setKeys.map((key) => `${key} = ?`).join(", ");
-  const setValues = Object.values(data);
+  const setValues = Object.values(updateData);
 
   const whereKeys = Object.keys(where);
   const wherePlaceholders = whereKeys.map((key) => `${key} = ?`).join(" AND ");
@@ -125,6 +142,45 @@ export const updateItem = async (tableName, where, data) => {
     return result;
   } catch (error) {
     console.error(`Failed to update ${tableName}:`, error);
+    throw error;
+  }
+};
+
+export const getLastSyncTime = async (tableName, id) => {
+  try {
+    const res = await db.getFirstAsync(
+      `SELECT * FROM ${tableName} WHERE id = '${id}'`,
+    );
+    return res;
+  } catch (error) {
+    console.error("❌ Failed to get last sync time:", error);
+    return "1970-01-01T00:00:00.000Z";
+  }
+};
+
+export const updateLastSyncTime = async (newTimestamp) => {
+  try {
+    await db.runAsync(
+      `INSERT OR REPLACE INTO SyncMetadata (id, last_sync_time) VALUES (1, ?)`,
+      [newTimestamp],
+    );
+    console.log(`✅ Last sync time updated to: ${newTimestamp}`);
+  } catch (error) {
+    console.error("❌ Failed to update last sync time:", error);
+    throw error;
+  }
+};
+
+export const getChangesSinceLastSync = async (tableName, lastSyncTime) => {
+  if (!tableName) throw new Error("Table name is required");
+
+  const sql = `SELECT * FROM ${tableName} WHERE updated_at > ?`;
+
+  try {
+    const rows = await db.getAllAsync(sql, [lastSyncTime]);
+    return rows;
+  } catch (error) {
+    console.error(`❌ Failed to get changes for ${tableName}:`, error);
     throw error;
   }
 };
@@ -178,7 +234,7 @@ export const getItemsArray = async (tableName, conditions = {}) => {
 export const getDownloadables = async () => {
   try {
     const res = await db.getAllAsync(
-      "SELECT * FROM forDownloads WHERE downloaded < 1"
+      "SELECT * FROM forDownloads WHERE downloaded < 1",
     );
 
     return res;
@@ -246,35 +302,35 @@ export const getPercentage = async (tableName, parentObjectID = null) => {
       "COUNT(DISTINCT m.objectID)",
       "COUNT(DISTINCT l.objectID)",
       "COUNT(DISTINCT c.objectID)",
-      "COUNT(DISTINCT p.objectID)"
+      "COUNT(DISTINCT p.objectID)",
     );
     doneParts.push(
       "COUNT(DISTINCT CASE WHEN m.isDone = 1 THEN m.objectID END)",
       "COUNT(DISTINCT CASE WHEN l.isDone = 1 THEN l.objectID END)",
       "COUNT(DISTINCT CASE WHEN c.isDone = 1 THEN c.objectID END)",
-      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)"
+      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)",
     );
   } else if (tableName === "Module") {
     countParts.push(
       "COUNT(DISTINCT l.objectID)",
       "COUNT(DISTINCT c.objectID)",
-      "COUNT(DISTINCT p.objectID)"
+      "COUNT(DISTINCT p.objectID)",
     );
     doneParts.push(
       "COUNT(DISTINCT CASE WHEN l.isDone = 1 THEN l.objectID END)",
       "COUNT(DISTINCT CASE WHEN c.isDone = 1 THEN c.objectID END)",
-      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)"
+      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)",
     );
   } else if (tableName === "Lesson") {
     countParts.push("COUNT(DISTINCT c.objectID)", "COUNT(DISTINCT p.objectID)");
     doneParts.push(
       "COUNT(DISTINCT CASE WHEN c.isDone = 1 THEN c.objectID END)",
-      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)"
+      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)",
     );
   } else if (tableName === "Content") {
     countParts.push("COUNT(DISTINCT p.objectID)");
     doneParts.push(
-      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)"
+      "COUNT(DISTINCT CASE WHEN p.isDone = 1 THEN p.objectID END)",
     );
   } else if (tableName === "Component") {
     countParts.push("COUNT(DISTINCT p.objectID)"); // self only
@@ -337,5 +393,42 @@ export const staticQuery = async () => {
     return res;
   } catch (error) {
     console.log(error);
+  }
+};
+
+export const applyCloudData = async (tableName, itemsArray) => {
+  if (!tableName || !Array.isArray(itemsArray) || itemsArray.length === 0) {
+    return; // Nothing to do
+  }
+
+  const keys = Object.keys(itemsArray[0]);
+  const placeholders = keys.map(() => "?").join(", ");
+
+  // Build the string that tells SQLite how to update existing rows
+  // Example: "name = excluded.name, isDone = excluded.isDone"
+  const updateExclusions = keys
+    .filter((key) => key !== "objectID") // We don't need to update the unique ID
+    .map((key) => `${key} = excluded.${key}`)
+    .join(", ");
+
+  const sql = `
+    INSERT INTO ${tableName} (${keys.join(", ")}) 
+    VALUES (${placeholders})
+    ON CONFLICT(objectID) DO UPDATE SET ${updateExclusions};
+  `;
+
+  try {
+    // Run inside a transaction so if one fails, they all fail (prevents corrupted data)
+    await db.withTransactionAsync(async () => {
+      for (const item of itemsArray) {
+        // Map over keys to ensure values are in the exact same order as our columns
+        const values = keys.map((key) => item[key]);
+        await db.runAsync(sql, values);
+      }
+    });
+    console.log(`✅ Synced ${itemsArray.length} items to ${tableName}`);
+  } catch (error) {
+    console.error(`❌ Failed to apply cloud data to ${tableName}:`, error);
+    throw error;
   }
 };

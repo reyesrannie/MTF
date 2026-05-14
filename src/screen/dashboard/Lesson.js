@@ -59,7 +59,7 @@ const Lesson = () => {
         { objectID: lessonData[0]?.module_object_id },
         {
           isDone: 1,
-        }
+        },
       );
       const updatedModule = await getItemsArray("Module", {
         subject_object_id: module[0]?.subject_object_id,
@@ -76,7 +76,7 @@ const Lesson = () => {
       <ScrollView>
         {lessonData?.map((list, index) => {
           const percent = lessonCompletion?.find(
-            (les) => les?.objectID === list?.objectID
+            (les) => les?.objectID === list?.objectID,
           )?.completion_percentage;
 
           const prevItem = lessonData[index - 1];

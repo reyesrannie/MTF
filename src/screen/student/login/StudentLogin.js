@@ -55,7 +55,9 @@ const StudentLogin = () => {
       setRendering(true);
       await insertOrIgnore("Subject", {
         objectID: res?.data?.id,
+        accessCode: res?.data?.accessCode,
         name: res?.data?.name,
+        updated_at: res?.data?.updatedAt,
       });
       const getSubjectDB = await getItems("Subject", {
         objectID: res?.data?.id,
@@ -68,6 +70,7 @@ const StudentLogin = () => {
           subject_id: getSubjectDB?.id,
           title: module?.title,
           name: module?.name,
+          updated_at: module?.data?.updatedAt,
         });
         const getModuleDB = await getItems("Module", {
           objectID: module?.id,
@@ -80,6 +83,7 @@ const StudentLogin = () => {
             module_id: getModuleDB?.id,
             title: lesson?.title,
             description: lesson?.description,
+            updated_at: lesson?.data?.updatedAt,
           });
           const getLessonDB = await getItems("Lesson", {
             objectID: lesson?.id,
@@ -91,6 +95,7 @@ const StudentLogin = () => {
               lesson_object_id: lesson?.id,
               lesson_id: getLessonDB?.id,
               topic: content?.topic,
+              updated_at: content?.data?.updatedAt,
             });
             const getContentDB = await getItems("Content", {
               objectID: content?.id,
